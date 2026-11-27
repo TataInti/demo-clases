@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block titulo %}Alumnos{% endblock %}
+
+{% block contenido %}
+  <form method="get">
+    <input name="q" type="search" value="{{ filtro }}" placeholder="Filtrar por nombre o email">
+    <button>Filtrar</button>
+  </form>
+
+  {% if filtro %}
+    <p><a href="{{ url_for('lista_alumnos') }}">Quitar filtro</a></p>
+  {% endif %}
+
+  <h2>{{ "Resultados" if filtro else "Inscriptos" }} ({{ alumnos|length }})</h2>
+  <ul>
+    {% for nombre, email in alumnos %}
+      <li>{{ nombre }} ({{ email }})</li>
+    {% else %}
+      <li>{{ "Ningún alumno coincide con el filtro." if filtro else "Todavía no hay inscriptos." }}</li>
+    {% endfor %}
+  </ul>
+{% endblock %}

@@ -1,4 +1,5 @@
 import sqlite3
+import unicodedata
 from contextlib import closing
 from pathlib import Path
 
@@ -26,6 +27,12 @@ def crear_tabla():
         )
 
 
+def normalizar(texto):
+    """Pasa a minúsculas y quita acentos, para que "jose" encuentre "José"."""
+    descompuesto = unicodedata.normalize("NFKD", texto.casefold())
+    return "".join(c for c in descompuesto if not unicodedata.combining(c))
+
+
 @app.route("/", methods=["GET", "POST"])
 def inicio():
     if request.method == "POST":
@@ -48,9 +55,24 @@ def inicio():
         # Redirigir evita que se reenvíe el formulario al recargar la página
         return redirect(url_for("inicio"))
 
+    return render_template("index.html", curso=CURSO)
+
+
+@app.route("/alumnos")
+def lista_alumnos():
+    filtro = request.args.get("q", "").strip()
     with conectar() as db:
         alumnos = db.execute("SELECT nombre, email FROM alumnos ORDER BY id").fetchall()
-    return render_template("index.html", curso=CURSO, alumnos=alumnos)
+
+    if filtro:
+        buscado = normalizar(filtro)
+        alumnos = [
+            (nombre, email)
+            for nombre, email in alumnos
+            if buscado in normalizar(nombre) or buscado in normalizar(email)
+        ]
+
+    return render_template("alumnos.html", curso=CURSO, alumnos=alumnos, filtro=filtro)
 
 
 crear_tabla()
