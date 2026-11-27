@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inscripción - {{ curso }}</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 480px; margin: 40px auto; padding: 0 16px; }
+    input, button { display: block; width: 100%; box-sizing: border-box; padding: 8px; margin: 8px 0; font-size: 1rem; }
+    .ok { color: green; }
+    .error { color: crimson; }
+  </style>
+</head>
+<body>
+  <h1>{{ curso }}</h1>
+
+  {% for categoria, mensaje in get_flashed_messages(with_categories=true) %}
+    <p class="{{ categoria }}">{{ mensaje }}</p>
+  {% endfor %}
+
+  <form method="post">
+    <input name="nombre" placeholder="Nombre y apellido" required>
+    <input name="email" type="email" placeholder="Email" required>
+    <button>Inscribirme</button>
+  </form>
+
+  <h2>Inscriptos ({{ alumnos|length }})</h2>
+  <ul>
+    {% for nombre, email in alumnos %}
+      <li>{{ nombre }} ({{ email }})</li>
+    {% else %}
+      <li>Todavía no hay inscriptos.</li>
+    {% endfor %}
+  </ul>
+</body>
+</html>
